@@ -1,0 +1,32 @@
+[Unit]
+Description=System Monitor Logger (CPU/GPU usage, temperature, top processes)
+Documentation=https://github.com/your-repo/sysmon
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/sysmon/sysmon_logger.py
+Restart=on-failure
+RestartSec=10s
+
+# Run as root so we can read all process info and sensor data
+User=root
+Group=root
+
+# Log output also goes to journald
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=sysmon
+
+# Ensure the log dir exists before starting
+ExecStartPre=/bin/mkdir -p /var/log/sysmon
+ExecStartPre=/bin/chmod 755 /var/log/sysmon
+
+# Resource limits — keep the daemon lean
+CPUQuota=10%
+MemoryMax=128M
+Nice=10
+
+[Install]
+WantedBy=multi-user.target
